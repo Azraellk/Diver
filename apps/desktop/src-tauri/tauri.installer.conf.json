@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": ["binaries/diver-proxy"],
+    "publisher": "Azraellk",
+    "license": "MIT",
+    "resources": { "../../../LICENSE": "LICENSE.txt", "../../../THIRD-PARTY.txt": "THIRD-PARTY.txt" },
+    "category": "Music",
+    "shortDescription": "Music player for your own files and online songs",
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

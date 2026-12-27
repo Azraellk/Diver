@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-forget-taste"
+description = "Enables the forget_taste command without any pre-configured scope."
+commands.allow = ["forget_taste"]
+
+[[permission]]
+identifier = "deny-forget-taste"
+description = "Denies the forget_taste command without any pre-configured scope."
+commands.deny = ["forget_taste"]

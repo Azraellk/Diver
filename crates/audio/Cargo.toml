@@ -1,0 +1,15 @@
+[package]
+name = "diver-audio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cpal = "0.18"
+rtrb = "0.4"
+symphonia = { version = "0.6", default-features = false, features = ["aac", "alac", "aiff", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav", "all-meta", "opt-simd"] }
+thiserror.workspace = true

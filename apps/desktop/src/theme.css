@@ -1,0 +1,433 @@
+@import "tailwindcss";
+
+:root {
+  --accent: #ff0055;
+  --accent-hover: #ff266f;
+  --accent-muted: rgba(255, 0, 85, 0.16);
+  --bg-base: #09090b;
+  --bg-surface: rgba(18, 18, 22, 0.78);
+  --rim: rgba(255, 255, 255, 0.12);
+}
+
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bahnschrift", "Segoe UI Variable Display", system-ui, sans-serif;
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-muted: var(--accent-muted);
+  --color-ink: var(--bg-base);
+  --color-frost: #f7f7f9;
+  --color-mist: #a5a6b0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color-scheme: dark;
+  background: var(--bg-base);
+  color: var(--color-frost);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---- Background ---- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Small steps instead of every frame, so the glass redraws far less often. */
+.breathe {
+  animation: breathe 7s steps(42) infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.glow {
+  background:
+    radial-gradient(60% 55% at 78% 104%, rgb(255 0 85 / 0.2), transparent 70%),
+    radial-gradient(42% 45% at 8% -6%, rgb(255 0 85 / 0.1), transparent 70%);
+}
+
+.dots {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.1) 1px, transparent 1.4px) 0 0 / 30px 30px;
+  /* Clear in the middle, where text and covers are. */
+  mask-image: radial-gradient(75% 75% at 50% 48%, transparent 45%, #000 100%);
+}
+
+.art {
+  position: absolute;
+  inset: -12%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(70px) saturate(1.5);
+  opacity: 0.2;
+}
+
+/* ---- Glass ---- */
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--rim);
+}
+
+/* Drawn by the GPU behind the panel (see liquid.ts). */
+.glass[data-glass="Gpu"] {
+  background: none;
+  border-color: transparent;
+  border-radius: 28px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+/* The page dims behind a dialog. YouTube's player must stay uncovered. */
+body:has(#layer > *) .dimmed {
+  opacity: 0.45;
+}
+
+/* Liquid: clear in the middle, thicker towards the rim, with light on top.
+   --lens bends whatever is behind the rim (see Glass.tsx). */
+.glass[data-glass="Liquid"] {
+  border-color: transparent;
+  background:
+    linear-gradient(178deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.018) 26%, transparent 60%),
+    linear-gradient(0deg, rgb(255 0 85 / 0.045), transparent 38%), rgb(14 14 18 / 0.5);
+  backdrop-filter: var(--lens, blur(3px)) blur(2px) saturate(1.7) brightness(1.12);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.2),
+    inset 0 12px 26px -16px rgb(255 255 255 / 0.22),
+    inset 0 -14px 28px -18px rgb(255 60 125 / 0.22),
+    0 14px 38px rgb(0 0 0 / 0.42);
+}
+
+/* The bright rim: strongest where light would enter and leave. */
+.glass[data-glass="Liquid"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    142deg,
+    rgb(255 255 255 / 0.55),
+    rgb(255 255 255 / 0.12) 24%,
+    rgb(255 255 255 / 0.12) 60%,
+    rgb(255 120 165 / 0.42)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.glass[data-glass="Liquid"].thick {
+  background:
+    linear-gradient(178deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02) 24%, transparent 60%),
+    rgb(15 15 19 / 0.74);
+  backdrop-filter: var(--lens, blur(8px)) blur(14px) saturate(1.7) brightness(1.1);
+}
+
+.glass[data-glass="Frosted"] {
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+
+.glass[data-glass="Solid"] {
+  background: #121216;
+}
+
+.card {
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.07);
+  transition: background 0.15s;
+}
+
+.card:hover {
+  background: rgb(255 255 255 / 0.09);
+}
+
+.skeleton {
+  background: rgb(255 255 255 / 0.07);
+  animation: breathe 0.9s ease-in-out infinite alternate;
+}
+
+/* ---- Controls ---- */
+
+/* ---- Motion: only transform, scale and opacity, so it stays on the GPU ---- */
+
+@layer base {
+  button {
+    cursor: pointer;
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      opacity 0.16s,
+      filter 0.16s,
+      scale 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .row {
+    transition: background-color 0.16s;
+  }
+}
+
+.lift:not(:disabled):hover {
+  scale: 1.05;
+}
+
+.lift:not(:disabled):active {
+  scale: 0.93;
+  transition-duration: 0.07s;
+}
+
+.row > button:not(:disabled):active {
+  scale: 0.99;
+}
+
+.tile {
+  transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.tile:hover {
+  scale: 1.025;
+}
+
+.tile:active {
+  scale: 0.98;
+}
+
+.reveal {
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+
+:is(.group:hover, .group:focus-within) > .reveal {
+  opacity: 1;
+}
+
+.page {
+  animation: page 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+.arrive {
+  animation: page 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes page {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.992);
+  }
+}
+
+.pop {
+  animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
+/* Lyrics fade out towards the top and bottom. */
+.faded {
+  mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent);
+}
+
+.full {
+  animation: full 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes full {
+  from {
+    opacity: 0;
+    transform: translateY(5%);
+  }
+}
+
+.ambient {
+  animation: ambient 26s ease-in-out infinite alternate;
+}
+
+@keyframes ambient {
+  from {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  to {
+    transform: rotate(8deg) scale(1.25) translateX(4%);
+  }
+}
+
+.drawer {
+  animation: drawer 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes drawer {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+.rise {
+  animation: rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+}
+
+/* A copy of something that was just closed (see useFadeOut). */
+.leaving {
+  z-index: 40;
+  pointer-events: none;
+  animation: leave 0.17s ease-in forwards;
+}
+
+.leaving.slide {
+  --to: translateX(32px);
+}
+
+.leaving.drop {
+  --to: translateY(14px);
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: var(--to, scale(0.96));
+  }
+}
+
+.beat {
+  animation: beat 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes beat {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+.bars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+}
+
+.bars i {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--accent-hover);
+  animation: bars 0.9s ease-in-out infinite alternate;
+}
+
+.bars i:nth-child(2) {
+  animation-duration: 0.65s;
+}
+
+.bars i:nth-child(3) {
+  animation-duration: 0.78s;
+}
+
+.bars.paused i {
+  animation-play-state: paused;
+}
+
+@keyframes bars {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The box around the search field shows its focus, and dialogs only take it
+   so that the keyboard starts inside them. */
+input[type="search"]:focus-visible,
+[role="dialog"]:focus-visible {
+  outline: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.18);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9px;
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* --part is how far along the thumb is, from 0 to 1. */
+.slider {
+  appearance: none;
+  height: 16px;
+  background:
+    linear-gradient(var(--accent-hover) 0 0) 0 50% / calc(6px + var(--part, 0) * (100% - 12px)) 4px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.22) 0 0) 0 50% / 100% 4px no-repeat;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  transition: scale 0.16s;
+}
+
+.slider:hover::-webkit-slider-thumb {
+  scale: 1.25;
+}
+
+.calm *,
+.calm {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}

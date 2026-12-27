@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+apps/desktop/src-tauri/gen/
+/app/
+apps/desktop/src-tauri/binaries/
+/installer/
+/library-backup/
+*.tsbuildinfo
+*.log
